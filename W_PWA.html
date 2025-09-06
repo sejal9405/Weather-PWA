@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather PWA</title>
+
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#0078d7" />
+
+    <!-- Favicon -->
+    <link rel="icon" href="icons/icon-192.png" />
+
+    <style>
+        /* === CSS INSIDE HTML === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0078d7, #00c6ff);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 350px;
+            background: #ffffffdd;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input {
+            width: 80%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #0078d7;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #005fa3;
+        }
+
+        .weather-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌤 Weather App</h1>
+        <input type="text" id="cityInput" placeholder="Enter city name" />
+        <button id="getWeatherBtn">Get Weather</button>
+        <div class="weather-info" id="weatherInfo"></div>
+    </div>
+
+    <script>
+        // === JAVASCRIPT INSIDE HTML ===
+
+        const apiKey = "436b518bd1f466623bdbdf98da8b10e8"; // <-- Replace with your API key
+        const getWeatherBtn = document.getElementById("getWeatherBtn");
+        const cityInput = document.getElementById("cityInput");
+        const weatherInfo = document.getElementById("weatherInfo");
+
+        getWeatherBtn.addEventListener("click", () => {
+            const city = cityInput.value.trim();
+            if (city) {
+                fetchWeather(city);
+            } else {
+                alert("Please enter a city name!");
+            }
+        });
+
+        async function fetchWeather(city) {
+            try {
+                const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("City not found");
+                const data = await res.json();
+
+                weatherInfo.innerHTML = `
+                    <h2>${data.name}, ${data.sys.country}</h2>
+                    <p>🌡 Temp: ${data.main.temp}°C</p>
+                    <p>☁ Weather: ${data.weather[0].description}</p>
+                    <p>💨 Wind: ${data.wind.speed} m/s</p>
+                `;
+            } catch (error) {
+                weatherInfo.innerHTML = `<p style="color:red;">${error.message}</p>`;
+            }
+        }
+
+        // === SERVICE WORKER REGISTRATION ===
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker
+                    .register("service-worker.js")
+                    .then(registration => {
+                        console.log("✅ Service Worker registered:", registration.scope);
+                    })
+                    .catch(error => {
+                        console.error("❌ Service Worker registration failed:", error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
